@@ -343,6 +343,34 @@ Task Info. Pid: 1600497. Process Name: tmux: server. Kernel Stack Len: 0. State:
 Task Info. Pid: 1600498. Process Name: bash. Kernel Stack Len: 5. State: INTERRUPTIBLE
 ```
 
+## loops
+
+`loops` demonstrates numeric open-coded iterators in BPF. The
+`bpf_for(i, start, end)` macro iterates over the half-open range
+`[start, end)`, and `bpf_repeat(n)` performs `n` iterations without
+exposing the iteration number. Unlike a conventional bounded loop, these
+macros use numeric iterator kfuncs, so the verifier does not need to
+explore each iteration separately.
+
+The program attaches to the `getpid()` syscall tracepoint, filters events
+to its own process, and uses `bpf_for()` to sum the integers from 0 to 999
+and `bpf_repeat()` to count 1000 iterations. User space reads both results
+from BPF global variables, so no trace pipe is needed.
+
+This example requires Clang 13 or later and Linux 6.4 or later with BPF
+numeric iterator kfuncs and syscall tracepoints enabled. Older Clang
+versions lack the necessary kfunc BTF support; the example builds but
+reports the compiler requirement instead of attempting to load the BPF
+program. Run it in the host PID namespace.
+
+```shell
+$ cd examples/c
+$ make loops
+$ sudo ./loops
+bpf_for: sum = 499500
+bpf_repeat: count = 1000
+```
+
 ## lsm
 `lsm` serves as an illustrative example of utilizing [LSM BPF](https://docs.kernel.org/bpf/prog_lsm.html). In this example, the `bpf()` system call is effectively blocked. Once the `lsm` program is operational, its successful execution can be confirmed by using the `bpftool prog list` command.
 
