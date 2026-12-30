@@ -357,8 +357,11 @@ to its own process, and uses `bpf_for()` to sum the integers from 0 to 999
 and `bpf_repeat()` to count 1000 iterations. User space reads both results
 from BPF global variables, so no trace pipe is needed.
 
-This example requires Linux 6.4 or later with BPF numeric iterator kfuncs
-and syscall tracepoints enabled. Run it in the host PID namespace.
+This example requires Clang 13 or later and Linux 6.4 or later with BPF
+numeric iterator kfuncs and syscall tracepoints enabled. Older Clang
+versions lack the necessary kfunc BTF support; the example builds but
+reports the compiler requirement instead of attempting to load the BPF
+program. Run it in the host PID namespace.
 
 ```shell
 $ cd examples/c
