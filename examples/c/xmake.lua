@@ -124,3 +124,14 @@ target("kprobe")
         -- TODO we need fix vmlinux.h to support android
         set_default(false)
     end
+
+target("loops")
+    set_kind("binary")
+    add_files("loops.c", "loops.bpf.c")
+    add_packages("linux-headers")
+    if not has_config("system-libbpf") then
+        add_deps("libbpf")
+    end
+    if is_plat("android") then
+        set_default(false)
+    end
