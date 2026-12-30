@@ -16,6 +16,12 @@ int main(void)
 		return 1;
 	}
 
+	if (skel->rodata->unsupported_compiler) {
+		fprintf(stderr, "The loops example requires Clang 13 or newer\n");
+		err = -1;
+		goto cleanup;
+	}
+
 	/* Only handle getpid() syscalls from this process. */
 	skel->bss->my_pid = getpid();
 

@@ -11,9 +11,13 @@ int sum;
 int repetitions;
 bool done;
 
+/* Clang < 13 does not emit the .ksyms BTF needed by kfunc calls. */
+const volatile bool unsupported_compiler = __clang_major__ < 13;
+
 SEC("tp/syscalls/sys_enter_getpid")
 int handle_getpid(void *ctx)
 {
+#if __clang_major__ >= 13
 	int pid = bpf_get_current_pid_tgid() >> 32;
 	int i, total = 0, count = 0;
 
@@ -33,6 +37,6 @@ int handle_getpid(void *ctx)
 	sum = total;
 	repetitions = count;
 	done = true;
-
+#endif
 	return 0;
 }
