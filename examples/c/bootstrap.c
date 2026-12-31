@@ -31,14 +31,16 @@ static const struct argp_option opts[] = {
 
 static error_t parse_arg(int key, char *arg, struct argp_state *state)
 {
+	char *end;
+
 	switch (key) {
 	case 'v':
 		env.verbose = true;
 		break;
 	case 'd':
 		errno = 0;
-		env.min_duration_ms = strtol(arg, NULL, 10);
-		if (errno || env.min_duration_ms <= 0) {
+		env.min_duration_ms = strtol(arg, &end, 10);
+		if (errno || *end || env.min_duration_ms <= 0) {
 			fprintf(stderr, "Invalid duration: %s\n", arg);
 			argp_usage(state);
 		}
